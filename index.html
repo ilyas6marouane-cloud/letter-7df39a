@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<title>Just for you</title>
+<title>🎁 Just for you ❤️</title><meta property="og:title" content="🎁 Just for you ❤️"><meta property="og:description" content="A little surprise. Headphones on, take your time.">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at top,#602336,transparent 68%),#160912;color:#ffe2b2;font:18px Georgia,serif}
 form{width:min(86vw,350px);padding:40px 0}h1{font:italic 46px Georgia;margin:20px 0 32px}
@@ -22,9 +22,11 @@ const s=crypto.subtle;
 let password=i.value.trim();
 if(location.hash.length>1){
 o.textContent='Checking…';
-const t=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');
+const token=location.hash.slice(1);
+const short=token.length===22;
+const t=short?'bt/OvnJuEB1HL71EMaDIkHxFocGD780rvZobkq3/f3O5zO7K+ThMvd9JDWWBGcbwoYyob3N1BCYhAMgiOwfto6Ivmdw=':token.replace(/-/g,'+').replace(/_/g,'/');
 const v=Uint8Array.from(atob(t),x=>x.charCodeAt(0));
-const material=await s.importKey('raw',new TextEncoder().encode(password.toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveKey']);
+const material=await s.importKey('raw',new TextEncoder().encode((short?token+':':'')+password.toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveKey']);
 const wrap=await s.deriveKey({name:'PBKDF2',salt:v.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
 password=new TextDecoder().decode(await s.decrypt({name:'AES-GCM',iv:v.slice(16,28)},wrap,v.subarray(28)));
 }
