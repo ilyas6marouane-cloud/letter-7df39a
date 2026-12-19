@@ -18,13 +18,22 @@ const f=document.querySelector('form'),o=f.querySelector('output'),b=f.querySele
 f.onsubmit=async e=>{
 e.preventDefault();b.disabled=true;
 try{
+const s=crypto.subtle;
+let password=i.value.trim();
+if(location.hash.length>1){
+o.textContent='Checking…';
+const t=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');
+const v=Uint8Array.from(atob(t),x=>x.charCodeAt(0));
+const material=await s.importKey('raw',new TextEncoder().encode(password.toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveKey']);
+const wrap=await s.deriveKey({name:'PBKDF2',salt:v.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+password=new TextDecoder().decode(await s.decrypt({name:'AES-GCM',iv:v.slice(16,28)},wrap,v.subarray(28)));
+}
 o.textContent='Loading your gift (78 MB)…';
 const res=await fetch('./letter.bin');
 if(!res.ok)throw Error();
 const d=new Uint8Array(await res.arrayBuffer());
 if(d.length!==78380908)throw Error();
-const s=crypto.subtle;
-let base=await s.importKey('raw',new TextEncoder().encode(i.value.trim()),'PBKDF2',false,['deriveKey']);
+let base=await s.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
 let key=await s.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
 const page=await s.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.subarray(28));
 i.value='';o.textContent='Opening…';
