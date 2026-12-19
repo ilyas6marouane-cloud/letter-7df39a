@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Just for you</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at top,#602336,transparent 68%),#160912;color:#ffe2b2;font:18px Georgia,serif}
+form{width:min(86vw,350px);padding:40px 0}h1{font:italic 46px Georgia;margin:20px 0 32px}
+svg{width:100px;filter:drop-shadow(0 5px 20px #ffac5966)}
+input,button{display:block;width:100%;padding:15px;border-radius:30px;font:17px Georgia;text-align:center;margin:12px 0;border:1px solid #dca77388}
+input{background:#19061077;color:#fff}input::placeholder{color:#edd8c0}button{cursor:pointer;background:linear-gradient(125deg,#fff0c7,#e4ad78);color:#451328}button:disabled{opacity:.6}output{display:block;font-size:15px;min-height:36px;padding-top:8px}
+</style>
+<form><svg viewBox="0 0 110 88" fill="none" stroke="#f4c686" stroke-width="1.5"><path d="M5 35 55 5l50 30v46H5z" fill="#621934"/><path d="m5 35 50 30 50-30M5 81l36-24m28 0 36 24"/><circle cx="55" cy="60" r="13" fill="#872138"/><path d="M55 67q-12-9-6-12 3-2 6 2 3-4 6-2 6 3-6 12" fill="#f4c686"/></svg>
+<h1>Just for you</h1>
+<input type="password" autocomplete="off" placeholder="Your secret key" aria-label="Your secret key" required>
+<button>Open your gift</button><output aria-live="polite"></output></form>
+<script>
+const f=document.querySelector('form'),o=f.querySelector('output'),b=f.querySelector('button'),i=f.querySelector('input');
+f.onsubmit=async e=>{
+e.preventDefault();b.disabled=true;
+try{
+o.textContent='Loading your gift (78 MB)…';
+const res=await fetch('./letter.bin');
+if(!res.ok)throw Error();
+const d=new Uint8Array(await res.arrayBuffer());
+if(d.length!==78380908)throw Error();
+const s=crypto.subtle;
+let base=await s.importKey('raw',new TextEncoder().encode(i.value.trim()),'PBKDF2',false,['deriveKey']);
+let key=await s.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+const page=await s.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.subarray(28));
+i.value='';o.textContent='Opening…';
+location.replace(URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})));
+}catch(err){o.textContent=err.name==='OperationError'?'Check your secret key and try again.':'Could not load the gift. Try again in Chrome.';b.disabled=false}
+};
+</script></html>
